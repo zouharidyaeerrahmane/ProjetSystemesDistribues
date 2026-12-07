@@ -1,0 +1,80 @@
+<section class="card form-page mx-auto">
+  <div class="card-header"><h1 class="h5 mb-0">Nouveau compte bancaire</h1></div>
+  <div class="card-body">
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+    @if (customers$ | async; as state) {
+      @if (state.status === RequestStatus.ERROR) {
+        <div class="alert alert-danger" role="alert">{{ state.errorMessage }}</div>
+        <button class="btn btn-outline-secondary" type="button" (click)="refreshCustomers()">Réessayer</button>
+      } @else if (state.status === RequestStatus.SUCCESS) {
+        @if (state.data.length === 0) {
+          <div class="alert alert-info">Créez un client avant d’ajouter un compte.</div>
+          <a class="btn btn-primary" routerLink="/new-customer">Nouveau client</a>
+        } @else {
+          <form (submit)="save($event)" novalidate>
+            <fieldset [disabled]="accountForm().submitting()">
+              <div class="mb-3">
+                <label class="form-label" for="balance">Solde initial</label>
+                <input id="balance" class="form-control" type="number" step="0.01"
+                       [formField]="accountForm.balance"
+                       [class.is-invalid]="accountForm.balance().touched() && accountForm.balance().invalid()"
+                       aria-describedby="balance-help balance-errors" />
+                <div id="balance-help" class="form-text">Minimum : 1 000.</div>
+                <div id="balance-errors" class="text-danger small">
+                  @if (accountForm.balance().touched()) {
+                    @for (error of accountForm.balance().errors(); track $index) {
+                      <div>{{ error.message }}</div>
+                    }
+                  }
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="account-type">Type de compte</label>
+                <select id="account-type" class="form-select" [formField]="accountForm.type"
+                        aria-describedby="type-errors">
+                  <option value="">Sélectionner un type</option>
+                  <option value="Current Account">Current Account</option>
+                  <option value="Saving Account">Saving Account</option>
+                </select>
+                <div id="type-errors" class="text-danger small">
+                  @if (accountForm.type().touched()) {
+                    @for (error of accountForm.type().errors(); track $index) {
+                      <div>{{ error.message }}</div>
+                    }
+                  }
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="customer-id">Client</label>
+                <select id="customer-id" class="form-select" [formField]="accountForm.customerId"
+                        aria-describedby="customer-errors">
+                  <option value="">Sélectionner un client</option>
+                  @for (customer of state.data; track customer.id) {
+                    <option [value]="customer.id">{{ customer.id }} — {{ customer.name }}</option>
+                  }
+                </select>
+                <div id="customer-errors" class="text-danger small">
+                  @if (accountForm.customerId().touched()) {
+                    @for (error of accountForm.customerId().errors(); track $index) {
+                      <div>{{ error.message }}</div>
+                    }
+                  }
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="submit"
+                        [disabled]="accountForm().invalid() || accountForm().submitting()">Enregistrer</button>
+                <a class="btn btn-outline-secondary" routerLink="/accounts">Retour aux comptes</a>
+              </div>
+            </fieldset>
+          </form>
+        }
+      }
+    }
+  </div>
+</section>

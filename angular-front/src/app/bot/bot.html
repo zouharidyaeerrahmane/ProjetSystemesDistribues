@@ -1,0 +1,38 @@
+<section class="card">
+  <div class="card-header"><h1 class="h5 mb-0">Chatbot EBank</h1></div>
+  <div class="card-body">
+    <form (ngSubmit)="ask()">
+      <label class="form-label" for="query">Votre question</label>
+      <div class="d-flex gap-2">
+        <input id="query" class="form-control" type="text" name="query"
+               [(ngModel)]="query" placeholder="Liste des comptes bancaires du client 1"
+               autocomplete="off" required [disabled]="isAsking()" />
+        <button class="btn btn-primary" type="submit" [disabled]="!query.trim() || isAsking()"
+                aria-label="Envoyer la question">
+          <i class="bi bi-search" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="form-check form-switch mt-3">
+        <input id="streaming" class="form-check-input" type="checkbox" role="switch"
+               name="streaming" [(ngModel)]="streaming" [disabled]="isAsking()" />
+        <label class="form-check-label" for="streaming">Réponse en streaming</label>
+      </div>
+    </form>
+  </div>
+  @if (response$ | async; as response) {
+    <div class="card-body border-top" [attr.aria-busy]="isAsking()">
+      @if (response.type === 'ERROR') {
+        <div class="alert alert-danger mb-0" role="alert">{{ response.errorMessage }}</div>
+      } @else if (response.type === 'RESPONSE') {
+        <div class="overflow-auto">
+          <markdown [data]="response.content" />
+        </div>
+        @if (response.complete && !response.content) {
+          <p class="text-secondary mb-0">Le chatbot a retourné une réponse vide.</p>
+        }
+      } @else {
+        <p class="text-secondary mb-0" role="status">L’assistant prépare sa réponse…</p>
+      }
+    </div>
+  }
+</section>

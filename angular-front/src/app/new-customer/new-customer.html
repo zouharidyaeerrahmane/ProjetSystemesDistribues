@@ -1,0 +1,48 @@
+<section class="card form-page mx-auto">
+  <div class="card-header"><h1 class="h5 mb-0">Nouveau client</h1></div>
+  <div class="card-body">
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+    <form (submit)="save($event)" novalidate>
+      <fieldset [disabled]="customerForm().submitting()">
+        <div class="mb-3">
+          <label class="form-label" for="customer-name">Nom</label>
+          <input id="customer-name" class="form-control" type="text" autocomplete="name"
+                 [formField]="customerForm.name"
+                 [class.is-invalid]="customerForm.name().touched() && customerForm.name().invalid()"
+                 aria-describedby="name-errors" />
+          <div id="name-errors" class="text-danger small">
+            @if (customerForm.name().touched()) {
+              @for (error of customerForm.name().errors(); track $index) {
+                <div>{{ error.message }}</div>
+              }
+            }
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="customer-email">Email</label>
+          <input id="customer-email" class="form-control" type="email" autocomplete="email"
+                 [formField]="customerForm.email"
+                 [class.is-invalid]="customerForm.email().touched() && customerForm.email().invalid()"
+                 aria-describedby="email-errors" />
+          <div id="email-errors" class="text-danger small">
+            @if (customerForm.email().touched()) {
+              @for (error of customerForm.email().errors(); track $index) {
+                <div>{{ error.message }}</div>
+              }
+            }
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit"
+                  [disabled]="customerForm().invalid() || customerForm().submitting()">Enregistrer</button>
+          <a class="btn btn-outline-secondary" routerLink="/customers">Retour aux clients</a>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</section>
